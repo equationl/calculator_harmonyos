@@ -190,14 +190,14 @@ export struct StandardComponent {
       }
       else {
         List({ space: 20, initialIndex: 0 }) {
-          ForEach(this.historyData, (item: HistoryBean) => {
+          Repeat<HistoryBean>(this.historyData).each((row: RepeatItem<HistoryBean>) => {
             ListItem() {
               Button() {
                 Column() {
-                  Text(item.showText)
+                  Text(row.item.showText)
                     .fontSize(22)
                     .fontWeight(FontWeight.Lighter)
-                  Text(item.result)
+                  Text(row.item.result)
                     .fontSize(32)
                     .fontWeight(FontWeight.Bold)
                     .padding({top: 4})
@@ -209,17 +209,18 @@ export struct StandardComponent {
               .type(ButtonType.Normal)
               .backgroundColor(Color.Transparent)
               .onClick(() => {
-                this.clickHistoryItem(item)
+                this.clickHistoryItem(row.item)
               })
               .gesture(
                 LongPressGesture({repeat: false})
                   .onAction(() => {
-                    this.historyData = arrayRemove(this.historyData, item)
-                    // this.historyData.
+                    this.historyData = arrayRemove(this.historyData, row.item)
                   })
               )
             }
-          }, (item: HistoryBean) => item.time)
+          })
+            .key((item: HistoryBean): string => item.time)
+            .virtualScroll()
         }
         .listDirection(Axis.Vertical)
         .scrollBar(BarState.Off)
